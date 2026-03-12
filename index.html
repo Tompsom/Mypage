@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>星辰大海 · 个人介绍</title>
+    <!-- 清爽字体 & Font Awesome 6 (免费) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            color: #fff;
+            line-height: 1.6;
+            background-color: #030514; /* 深色基底 */
+            overflow-x: hidden;
+        }
+
+        /* 固定画布 —— 星辰大海背景 */
+        #starry-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+            z-index: 0;
+            pointer-events: none;  /* 让点击穿透到内容 */
+        }
+
+        /* 内容层 — 毛玻璃卡片 + 星空之上 */
+        .content {
+            position: relative;
+            z-index: 2;
+            min-height: 100vh;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            backdrop-filter: blur(2px); /* 微微模糊背景，增强景深感 */
+        }
+
+        /* 玻璃卡片 */
+        .intro-card {
+            max-width: 680px;
+            width: 100%;
+            background: rgba(8, 18, 38, 0.4);    /* 深邃半透明 */
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            border: 1px solid rgba(120, 180, 255, 0.25);
+            border-radius: 42px;
+            padding: 2.8rem 2.2rem;
+            box-shadow: 0 35px 70px rgba(0, 10, 30, 0.8), 0 0 0 1px rgba(70, 160, 255, 0.2) inset, 0 0 50px rgba(0, 180, 255, 0.3);
+            transition: transform 0.3s ease, box-shadow 0.4s ease;
+            text-align: center;
+        }
+
+        .intro-card:hover {
+            box-shadow: 0 40px 80px rgba(0, 30, 70, 0.9), 0 0 0 2px rgba(100, 200, 255, 0.4) inset, 0 0 70px rgba(30, 144, 255, 0.6);
+            transform: translateY(-6px);
+        }
+
+        /* 头像 (宇航员图标) */
+        .avatar {
+            font-size: 5.2rem;
+            color: #b3e4ff;
+            filter: drop-shadow(0 0 20px #3e9eff) drop-shadow(0 0 8px #7ec8ff);
+            margin-bottom: 1.2rem;
+            transition: transform 0.3s;
+        }
+        .avatar i {
+            background: linear-gradient(145deg, #e0f3ff, #96c9ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 15px #0099ff;
+        }
+
+        /* 姓名 & 标题 */
+        .name {
+            font-size: 2.8rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 0.3rem;
+            background: linear-gradient(135deg, #f0f9ff, #b3dcff, #9acdff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 30px #0095ff, 2px 2px 10px rgba(0, 20, 50, 0.7);
+        }
+
+        .tagline {
+            font-size: 1.2rem;
+            font-weight: 300;
+            color: #d2ebff;
+            margin-bottom: 1.8rem;
+            letter-spacing: 1px;
+            border-bottom: 1px dashed rgba(120, 200, 255, 0.5);
+            padding-bottom: 0.8rem;
+            display: inline-block;
+            text-shadow: 0 0 10px #3ea5ff;
+        }
+
+        /* 自我介绍文本 */
+        .bio {
+            font-size: 1.05rem;
+            font-weight: 300;
+            color: #e4f0ff;
+            background: rgba(0, 15, 40, 0.25);
+            border-radius: 36px;
+            padding: 1.2rem 1.8rem;
+            margin: 1.5rem 0 2rem 0;
+            border: 1px solid rgba(80, 170, 255, 0.3);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+            line-height: 1.7;
+            text-shadow: 0 2px 5px #00000050;
+        }
+
+        /* 技能标签 */
+        .skills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 0.8rem 1.2rem;
+            margin: 2.2rem 0 2.2rem 0;
+        }
+
+        .skill-tag {
+            background: rgba(10, 30, 55, 0.7);
+            border: 1px solid #3a7ca5;
+            color: #d2edff;
+            padding: 0.5rem 1.4rem;
+            border-radius: 60px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            backdrop-filter: blur(5px);
+            box-shadow: 0 0 12px #2f7bbf50;
+            transition: 0.25s;
+        }
+
+        .skill-tag:hover {
+            background: #1f496e;
+            border-color: #9aceff;
+            box-shadow: 0 0 20px #0099ff, 0 0 5px #fff;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* 社交链接 */
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2.2rem;
+            margin: 2.5rem 0 1.2rem 0;
+        }
+
+        .social-link {
+            color: #cde4ff;
+            font-size: 2.2rem;
+            transition: all 0.25s ease;
+            filter: drop-shadow(0 0 12px #0080ff);
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: rgba(5, 25, 45, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 191, 255, 0.5);
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            color: #ffffff;
+            background: #0055aa;
+            border-color: #aae0ff;
+            transform: translateY(-7px) scale(1.08);
+            box-shadow: 0 0 45px #3ea5ff;
+        }
+
+        .contact-extra {
+            margin-top: 1.8rem;
+            font-size: 1rem;
+            color: #b3d9ff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            background: rgba(0, 20, 45, 0.5);
+            padding: 0.7rem 1.5rem;
+            border-radius: 100px;
+            border: 1px solid #2070b0;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .contact-extra i {
+            color: #7fc3ff;
+            font-size: 1.2rem;
+        }
+
+        hr {
+            border: 0.5px solid #2d6080;
+            margin: 1.2rem 0 0.5rem;
+            width: 60%;
+            margin-left: auto;
+            margin-right: auto;
+            opacity: 0.5;
+        }
+
+        /* 响应式微调 */
+        @media (max-width: 500px) {
+            .intro-card {
+                padding: 2rem 1.5rem;
+            }
+            .name {
+                font-size: 2.2rem;
+            }
+            .avatar {
+                font-size: 4.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- canvas 星辰大海背景 -->
+    <canvas id="starry-canvas"></canvas>
+
+    <!-- 前景个人介绍卡片 -->
+    <div class="content">
+        <div class="intro-card">
+            <div class="avatar">
+                <i class="fas fa-user-astronaut"></i>
+            </div>
+            <h1 class="name">XG Hu</h1>
+            <div class="tagline">星辰大海 · 追梦人</div>
+            <div class="bio">
+                你好，我是一名信息药师，热爱专业、热爱生活。
+用心做好每一件事，奔赴属于自己的广阔天地。 
+好奇新技术 | 跨学科融合 | 永远在探索未知。
+            </div>
+            <!-- 技能标签 炫酷风格 -->
+            <div class="skills">
+                <span class="skill-tag">JavaScript / TS</span>
+                <span class="skill-tag">React / Vue</span>
+                <span class="skill-tag">Node.js</span>
+                <span class="skill-tag">Python</span>
+                <span class="skill-tag">Three.js</span>
+                <span class="skill-tag">宇宙级CSS</span>
+            </div>
+            <!-- 社交链接 -->
+            <div class="social-links">
+                <a href="#" class="social-link" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-link" aria-label="微博"><i class="fab fa-weibo"></i></a>
+                <a href="#" class="social-link" aria-label="推特"><i class="fab fa-twitter"></i></a>
+<a href="#" class="social-link" aria-label="微信公众号">
+  <!-- 使用微信图标，并添加了备用文本增强可访问性 -->
+  <i class="fab fa-weixin" aria-hidden="true"></i>
+</a>
+            </div>
+            <hr>
+            <div class="contact-extra">
+                <i class="fa-regular fa-star"></i>
+                <span>hxgcq1987@126.com</span>
+                <i class="fa-regular fa-star"></i>
+            </div>
+            <!-- 极简装饰 -->
+            <div style="margin-top: 20px; font-size: 0.9rem; opacity:0.7; letter-spacing: 3px;">
+                ✦ 心向璀璨，步履不停；
+以专业立身，以温柔待人；
+眼里有光，心中有海；仰望星空 脚踏实地 ✦
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 星辰大海画布 ----------
+            const canvas = document.getElementById('starry-canvas');
+            const ctx = canvas.getContext('2d');
+
+            // 星星数组 (归一化坐标 0..1)
+            let stars = [];
+            // 流星数组
+            let shootingStars = [];
+
+            // 常量
+            const STARS_COUNT = 300;              // 星星数量
+            const MAX_SHOOTING = 3;                // 最多同时出现流星
+            const SHOOTING_PROB = 0.018;            // 每帧生成概率
+            const BASE_STAR_RADIUS = 1.8;           // 基础半径乘数
+
+            // 初始化星星 (带闪烁频率/相位)
+            function initStars() {
+                stars = [];
+                for (let i = 0; i < STARS_COUNT; i++) {
+                    stars.push({
+                        x: Math.random(),                // 归一化横坐标
+                        y: Math.random(),                // 归一化纵坐标
+                        radius: 0.8 + Math.random() * 2.5, // 基础半径 (px 左右, 后续可微调)
+                        freq: 0.3 + Math.random() * 1.5,   // 闪烁频率
+                        phase: Math.random() * Math.PI * 2, // 随机相位
+                        baseBright: 0.4 + Math.random() * 0.6, // 基础亮度系数 (用于颜色混合)
+                        colorIdx: Math.floor(Math.random() * 3) // 0=白,1=淡蓝,2=淡黄 丰富色彩
+                    });
+                }
+            }
+
+            // 生成一颗新的流星
+            function createShootingStar(width, height) {
+                // 决定从哪边进入: 0 左边缘, 1 上边缘, 2 右边缘 (但主要让流星从左上/上/左划向右下)
+                const side = Math.floor(Math.random() * 2); // 0从左,1从上 (简单处理，大多数流星从左上进入)
+                let x, y;
+                const margin = 30;
+                if (side === 0) { // 左边缘
+                    x = -margin;
+                    y = Math.random() * height * 0.5; // 上半部
+                } else { // 上边缘
+                    x = Math.random() * width * 0.6;  // 偏左区域
+                    y = -margin;
+                }
+
+                // 方向指向右下角 (角度 -45度 到 45度 之间)
+                const angle = (Math.random() * 0.8 - 0.4) * Math.PI; // 大概 -72° 到 +72° 但主要朝右
+                const speed = 5 + Math.random() * 7;      // 像素/帧
+                const dx = Math.cos(angle) * speed;
+                const dy = Math.sin(angle) * speed;
+                const length = 50 + Math.random() * 70;   // 流星尾迹长度
+                const life = 0.9 + Math.random() * 0.3;    // 初始生命 (最大1.0)
+                const lifeRate = 0.005 + Math.random() * 0.015; // 衰减率
+
+                return {
+                    x, y,
+                    dx, dy,
+                    length,
+                    life,
+                    lifeRate,
+                    angle,        // 存储角度方便绘制尾部
+                    width: 1.5 + Math.random() * 2        // 线宽
+                };
+            }
+
+            // 调整画布尺寸 & 重置流星 (因为绝对坐标失效)
+            function resizeCanvas() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                canvas.width = w;
+                canvas.height = h;
+                // 清除流星（避免错位）, 重新生成几个流星（可选）
+                shootingStars = [];
+                // 可以预填充1颗
+                if (w > 0 && h > 0 && Math.random() < 0.6) {
+                    shootingStars.push(createShootingStar(w, h));
+                }
+            }
+
+            // 绘制背景、星星、流星
+            function draw() {
+                const w = canvas.width;
+                const h = canvas.height;
+                if (w === 0 || h === 0) return;
+
+                ctx.clearRect(0, 0, w, h);
+
+                // ---------- 深邃背景渐变 (模拟深空与海洋深处) ----------
+                const gradient = ctx.createRadialGradient(w*0.5, h*0.3, 50, w*0.5, h*0.6, Math.max(w, h)*0.8);
+                gradient.addColorStop(0, '#071b30');      // 中心偏蓝黑
+                gradient.addColorStop(0.5, '#04121f');
+                gradient.addColorStop(1, '#010a14');
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, w, h);
+
+                // 追加一些星云般的大范围光晕 (海底光)
+                ctx.save();
+                ctx.globalCompositeOperation = 'screen';
+                ctx.filter = 'blur(40px)';
+                for (let i = 0; i < 3; i++) {
+                    const x = w * (0.2 + 0.6 * Math.random());
+                    const y = h * (0.5 + 0.4 * Math.random());
+                    const rad = w * 0.3;
+                    const grd = ctx.createRadialGradient(x, y, 10, x, y, rad);
+                    grd.addColorStop(0, `rgba(40, 100, 200, ${0.08+0.04*Math.random()})`);
+                    grd.addColorStop(1, 'rgba(0,20,50,0)');
+                    ctx.fillStyle = grd;
+                    ctx.beginPath();
+                    ctx.arc(x, y, rad, 0, 2*Math.PI);
+                    ctx.fill();
+                }
+                ctx.restore();
+
+                // ---------- 绘制星星 (闪烁) ----------
+                const now = Date.now() / 500;  // 时间因子
+
+                for (let s of stars) {
+                    // 根据频率和时间计算亮度系数 (0.3 ~ 1.0)
+                    const brightFactor = 0.55 + 0.45 * Math.sin(now * s.freq + s.phase);
+                    // 基础亮度调整
+                    let brightness = s.baseBright * brightFactor;
+                    brightness = Math.min(1, Math.max(0.3, brightness));
+
+                    // 根据colorIdx确定颜色倾向
+                    let r = 255, g = 255, b = 255;
+                    if (s.colorIdx === 1) { // 淡蓝
+                        r = 190; g = 220; b = 255;
+                    } else if (s.colorIdx === 2) { // 淡黄
+                        r = 255; g = 240; b = 200;
+                    }
+
+                    // 实际绘制坐标
+                    const xPos = s.x * w;
+                    const yPos = s.y * h;
+                    // 半径稍微随亮度变化
+                    const radius = s.radius * (0.7 + 0.4 * brightFactor);
+
+                    ctx.beginPath();
+                    ctx.arc(xPos, yPos, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${brightness})`;
+                    ctx.fill();
+
+                    // 偶尔添加光晕 (大星星)
+                    if (s.radius > 2.0 && brightFactor > 0.7) {
+                        ctx.shadowColor = `rgba(180, 220, 255, 0.5)`;
+                        ctx.shadowBlur = 10;
+                        ctx.fill(); // 再次填充增强光晕
+                        ctx.shadowBlur = 0;
+                        ctx.shadowColor = 'transparent';
+                    } else {
+                        ctx.shadowBlur = 0;
+                    }
+                }
+
+                // ---------- 流星绘制 (动态) ----------
+                // 先更新流星位置/生命
+                for (let i = shootingStars.length - 1; i >= 0; i--) {
+                    const m = shootingStars[i];
+                    // 移动
+                    m.x += m.dx;
+                    m.y += m.dy;
+                    m.life -= m.lifeRate;
+
+                    // 移除条件: 生命耗尽 或 飞出画布太远
+                    if (m.life <= 0.02 || m.x > w + 200 || m.x < -200 || m.y > h + 200 || m.y < -200) {
+                        shootingStars.splice(i, 1);
+                        continue;
+                    }
+
+                    // 绘制流星 (带渐变尾部)
+                    const endX = m.x - m.length * Math.cos(m.angle);
+                    const endY = m.y - m.length * Math.sin(m.angle);
+
+                    // 创建线性渐变 (从头到尾)
+                    const gradient = ctx.createLinearGradient(m.x, m.y, endX, endY);
+                    // 头部alpha = life, 尾部alpha = 0
+                    gradient.addColorStop(0, `rgba(255, 245, 210, ${m.life})`);   // 暖白
+                    gradient.addColorStop(0.5, `rgba(170, 220, 255, ${m.life * 0.5})`);
+                    gradient.addColorStop(1, `rgba(100, 180, 255, 0)`);
+
+                    ctx.save();
+                    ctx.shadowColor = '#aae0ff';
+                    ctx.shadowBlur = 15;
+                    ctx.lineWidth = m.width * m.life;   // 随生命变细
+                    ctx.strokeStyle = gradient;
+                    ctx.beginPath();
+                    ctx.moveTo(m.x, m.y);
+                    ctx.lineTo(endX, endY);
+                    ctx.stroke();
+                    ctx.restore();
+
+                    // 在头部加一个亮核
+                    ctx.save();
+                    ctx.shadowColor = 'white';
+                    ctx.shadowBlur = 20;
+                    ctx.beginPath();
+                    ctx.arc(m.x, m.y, m.width * 1.8 * m.life, 0, 2*Math.PI);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${m.life})`;
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 生成新的流星 (概率)
+                if (shootingStars.length < MAX_SHOOTING && Math.random() < SHOOTING_PROB) {
+                    shootingStars.push(createShootingStar(w, h));
+                }
+
+                requestAnimationFrame(draw);
+            }
+
+            // 初始化星星和事件
+            initStars();
+
+            // 初次设置画布
+            window.addEventListener('resize', () => {
+                resizeCanvas();
+                // 星星归一化坐标不受影响，但为了更自然，可以稍微重分布？不需要
+                // 如果画布宽高比变化剧烈，星星分布依然按比例适应
+            });
+
+            // 启动
+            resizeCanvas();          // 设置宽高
+            requestAnimationFrame(draw);
+
+            // 可选: 每几秒强制补充流星 (额外保险)
+            setInterval(() => {
+                if (shootingStars.length < MAX_SHOOTING) {
+                    const w = canvas.width, h = canvas.height;
+                    if (w > 0 && h > 0) {
+                        shootingStars.push(createShootingStar(w, h));
+                    }
+                }
+            }, 3000);
+        })();
+    </script>
+</body>
+</html>
